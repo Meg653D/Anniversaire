@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Joyeux Anniversaire ❤️</title>
+  <!-- Polices élégantes (Serif pour les titres, Sans-serif pour le texte) -->
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at center, #3b232a 0%, #170d10 100%);
+      --card-bg: rgba(255, 255, 255, 0.06);
+      --border-glow: rgba(255, 210, 220, 0.25);
+      --accent: #e5989b;
+      --text-main: #fff5f7;
+      --text-muted: #d8bfc4;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Fond étoilé */
+    #stars-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Gestion des écrans */
+    .screen {
+      position: absolute;
+      width: 90%;
+      max-width: 850px;
+      text-align: center;
+      z-index: 2;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(20px) scale(0.98);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Typographie & Boutons */
+    .subtitle-top {
+      font-size: 0.75rem;
+      letter-spacing: 4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 6vw, 4.2rem);
+      font-weight: 700;
+      margin-bottom: 12px;
+      text-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    p.desc {
+      font-style: italic;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-main);
+      border: 1px solid var(--border-glow);
+      padding: 12px 28px;
+      border-radius: 30px;
+      font-size: 0.8rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: all 0.3s ease;
+      margin-top: 25px;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--accent);
+      color: #170d10;
+      box-shadow: 0 0 20px rgba(229, 152, 155, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* --- ÉCRAN 1 : COMPTE À REBOURS --- */
+    .countdown-grid {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin: 25px 0;
+    }
+
+    .time-box {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 14px;
+      padding: 18px 22px;
+      min-width: 85px;
+      backdrop-filter: blur(10px);
+    }
+
+    .time-box span {
+      display: block;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.5rem;
+      font-weight: 700;
+    }
+
+    .time-box small {
+      font-size: 0.65rem;
+      letter-spacing: 2px;
+      color: var(--text-muted);
+    }
+
+    /* --- ÉCRAN 2 : BOÎTE CADEAU --- */
+    .gift-container {
+      cursor: pointer;
+      display: inline-block;
+      margin: 30px 0;
+      transition: transform 0.3s ease;
+    }
+
+    .gift-container:hover {
+      transform: scale(1.05);
+    }
+
+    .gift-box {
+      position: relative;
+      width: 120px;
+      height: 100px;
+      background: linear-gradient(135deg, #c97b84, #8c4a55);
+      border-radius: 0 0 10px 10px;
+      margin: 0 auto;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
+
+    .gift-box::before {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 100%;
+      background: #f4d5d8;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .gift-lid {
+      position: relative;
+      width: 134px;
+      height: 28px;
+      background: linear-gradient(135deg, #e0919a, #a65c67);
+      border-radius: 6px;
+      margin: 0 auto -2px;
+      z-index: 2;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.6s;
+    }
+
+    .gift-lid::before {
+      content: '';
+      position: absolute;
+      width: 24px;
+      height: 100%;
+      background: #f4d5d8;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .gift-container.open .gift-lid {
+      transform: translateY(-65px) rotate(-18deg);
+      opacity: 0;
+    }
+
+    /* --- ÉCRAN 3 : HERO + POLAROÏDS FLOTTANTS --- */
+    .floating-polaroids {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .mini-polaroid {
+      position: absolute;
+      background: #fff;
+      padding: 6px 6px 20px;
+      border-radius: 3px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      width: 110px;
+      animation: float 5s ease-in-out infinite alternate;
+    }
+
+    .mini-polaroid img {
+      width: 100%;
+      height: 95px;
+      object-fit: cover;
+      display: block;
+    }
+
+    @keyframes float {
+      from { transform: translateY(0px) rotate(var(--rot)); }
+      to { transform: translateY(-12px) rotate(calc(var(--rot) + 4deg)); }
+    }
+
+    /* --- ÉCRAN 4 : LETTRE MACHINE À ÉCRIRE --- */
+    .letter-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 30px;
+      max-height: 55vh;
+      overflow-y: auto;
+      text-align: left;
+      line-height: 1.8;
+      font-size: 0.95rem;
+      backdrop-filter: blur(12px);
+      white-space: pre-line;
+    }
+
+    /* --- ÉCRAN 5 : GALERIE MEMORIES --- */
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 18px;
+      max-height: 58vh;
+      overflow-y: auto;
+      padding: 15px;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 8px 8px 26px;
+      border-radius: 4px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      transition: transform 0.3s ease;
+    }
+
+    .polaroid:nth-child(odd) { transform: rotate(-2deg); }
+    .polaroid:nth-child(even) { transform: rotate(2deg); }
+    .polaroid:hover { transform: scale(1.08) rotate(0deg); z-index: 5; }
+
+    .polaroid img {
+      width: 100%;
+      height: 150px;
+      object-fit: cover;
+      display: block;
+    }
+
+
+    /* --- ÉCRAN 7 : VŒUX --- */
+    .wishes-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 35px;
+      max-width: 650px;
+      margin: 0 auto;
+      line-height: 1.8;
+      backdrop-filter: blur(12px);
+    }
+
+    /* Bouton Musique flottant */
+    .music-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 10;
+      background: var(--card-bg);
+      border: 1px solid var(--border-glow);
+      color: var(--text-main);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="stars-canvas"></canvas>
+
+  <!-- Musique de fond -->
+  <audio id="bg-music" loop>
+    <source src="Calum Scott, Leona Lewis - You Are The Reason.mp3" type="audio/mpeg">
+  </audio>
+  <button class="music-btn" onclick="toggleMusic()">🎵 Musique : <span id="music-status">OFF</span></button>
+
+  <!-- 1. ÉCRAN COMPTE À REBOURS -->
+  <section id="screen-1" class="screen active">
+    <div class="subtitle-top">Compte à rebours</div>
+    <h1>Ton Jour Spécial Approche</h1>
+    <p class="desc">Quelque chose d'unique t'attend bientôt...</p>
+
+    <div class="countdown-grid">
+      <div class="time-box"><span id="days">00</span><small>JOURS</small></div>
+      <div class="time-box"><span id="hours">00</span><small>HEURES</small></div>
+      <div class="time-box"><span id="minutes">00</span><small>MINUTES</small></div>
+      <div class="time-box"><span id="seconds">03</span><small>SECONDES</small></div>
+    </div>
+
+    <button id="btn-start" class="btn" disabled onclick="goToScreen(2)">Attends la fin du chrono...</button>
+  </section>
+
+  <!-- 2. ÉCRAN BOÎTE CADEAU -->
+  <section id="screen-2" class="screen">
+    <div class="subtitle-top">Il y a quelque chose pour toi</div>
+    <div class="gift-container" id="gift" onclick="openGift()">
+      <div class="gift-lid"></div>
+      <div class="gift-box"></div>
+    </div>
+    <p class="desc">✨ Clique sur le cadeau pour l'ouvrir ✨</p>
+  </section>
+
+  <!-- 3. ÉCRAN HERO ("YOUR SPECIAL DAY") -->
+  <section id="screen-3" class="screen">
+    <div class="floating-polaroids">
+      <div class="mini-polaroid" style="top: 12%; left: 6%; --rot: -8deg;"><img src="img_1.jpeg" alt=""></div>
+      <div class="mini-polaroid" style="bottom: 15%; left: 8%; --rot: 6deg;"><img src="img_2.jpeg" alt=""></div>
+      <div class="mini-polaroid" style="top: 15%; right: 7%; --rot: 9deg;"><img src="img_5.jpeg" alt=""></div>
+      <div class="mini-polaroid" style="bottom: 14%; right: 6%; --rot: -7deg;"><img src="img_10.jpeg" alt=""></div>
+    </div>
+    <div class="subtitle-top">Une lettre d'amour pour toi</div>
+    <h1>Ton Jour Spécial</h1>
+    <p class="desc">Créé avec amour, rien que pour toi</p>
+    <button class="btn" onclick="startLetter()">Lire ma lettre ✉️</button>
+  </section>
+
+  <!-- 4. ÉCRAN LETTRE D'ANNIVERSAIRE -->
+  <section id="screen-4" class="screen">
+    <h1>Joyeux Anniversaire</h1>
+    <div class="letter-card" id="typed-letter"></div>
+    <button class="btn" id="btn-memories" style="display:none;" onclick="goToScreen(5)">Nos Souvenirs 📸</button>
+  </section>
+
+  <!-- 5. ÉCRAN GALERIE POLAROÏD -->
+  <section id="screen-5" class="screen">
+    <h1>Nos Souvenirs</h1>
+    <p class="desc">Chaque moment gravé avec amour</p>
+    <div class="gallery-grid">
+      <div class="polaroid"><img src="img_2.jpeg" alt="Souvenir 1"></div>
+      <div class="polaroid"><img src="img_7.jpeg" alt="Souvenir 2"></div>
+      <div class="polaroid"><img src="img_11.jpeg" alt="Souvenir 3"></div>
+      <div class="polaroid"><img src="img_10.jpeg" alt="Souvenir 4"></div>
+      <div class="polaroid"><img src="img.jpeg" alt="Souvenir 5"></div>
+      <div class="polaroid"><img src="img_8.jpeg" alt="Souvenir 6"></div>
+    </div>
+  <button class="btn" onclick="goToScreen(7)">Mes vœux pour toi ✨</button>
+  </section>
+
+  <!-- 7. ÉCRAN VŒUX -->
+  <section id="screen-7" class="screen">
+    <div class="wishes-card">
+      <h1 style="font-size: 2.5rem;">Mes Vœux d'Anniversaire</h1>
+      <p class="desc">Joyeux anniversaire mon amour ❤️</p>
+      <p>
+        Mwen swete w bonè, yon sante ki djanm(paske fok ou travay pou nou ka milyonè), siksè nan tout pwojè w yo ak benediksyon san limit pou nouvo chapit sa a nan lavi w Papi.
+        Se pou tout rèv ou yo reyalize epi se pou kè w toujou jwenn lapè(bo kote m for sure). Mèsi paske w se yon moun ki pote anpil bèl ak bon bagay nan lavi mwen.
+         (Degaje w travay pou w retire m nan kay sa, LOL) 
+        Mwen renmen w Amor! 
+        
+          </p>
+      <button class="btn" onclick="startFinale()">Une dernière chose ❤️</button>
+    </div>
+  </section>
+
+  <!-- 8. ÉCRAN FINAL DYNAMIQUE -->
+  <section id="screen-8" class="screen">
+    <h1 id="final-title">Joyeux Anniversaire</h1>
+    <p class="desc">Merci de faire partie de ma vie. J'espère que ce petit cadeau rendra ta journée encore plus belle.</p>
+    <p style="margin-bottom: 10px;">À toi pour toujours. ❤️</p>
+    <button class="btn" onclick="location.reload()">↻ Revoir depuis le début</button>
+  </section>
+
+  <script>
+    /* ==========================================================
+       PERSONNALISATION RAPIDE ICI
+       ========================================================== */
+    // Mets la vraie date d'anniversaire (ex: "2026-12-25T00:00:00")
+    // Par défaut : 3 secondes après l'ouverture pour que tu puisses tester !
+    const TARGET_DATE = new Date(Date.now() + 3500).getTime();
+
+    const LETTER_TEXT = `JOYEUX ANNIVERSAIRE MON AMOUR ❤️
+
+Aujourd'hui est un jour très spécial, car c'est le jour où la personne la plus importante de ma vie est née.
+
+Merci d'être toujours là pour moi, de rendre chaque journée plus belle et d'être la raison de mon sourire au quotidien. Je suis tellement reconnaissante de t'avoir à mes côtés.
+
+En cette nouvelle année de ta vie, je prie et je souhaite que tout le bonheur du monde t'accompagne. Que tu sois en bonne santé et que tous tes projets se réalisent.
+
+Encore une fois, joyeux anniversaire ! Je t'aime aujourd'hui, demain et pour toujours. ❤️`;
+
+    const FINAL_PHRASES = [
+      "Joyeux Anniversaire",
+      "Avec Tout Mon Amour",
+      "Toujours & À Jamais"
+    ];
+
+    /* ==========================================================
+       LOGIQUE DE NAVIGATION & ANIMATIONS
+       ========================================================== */
+    const music = document.getElementById('bg-music');
+    let musicPlaying = false;
+
+    function toggleMusic() {
+      if (musicPlaying) {
+        music.pause();
+        document.getElementById('music-status').textContent = "OFF";
+      } else {
+        music.play().catch(() => {});
+        document.getElementById('music-status').textContent = "ON";
+      }
+      musicPlaying = !musicPlaying;
+    }
+
+    function goToScreen(num) {
+      // Pause la vidéo si on quitte l'écran 6
+      const vid = document.getElementById('special-video');
+      if (vid) vid.pause();
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(`screen-${num}`).classList.add('active');
+    }
+
+    // 1. Compte à rebours
+    const timer = setInterval(() => {
+      const now = new Date().getTime();
+      const distance = TARGET_DATE - now;
+
+      if (distance <= 0) {
+        clearInterval(timer);
+        document.getElementById('days').textContent = "00";
+        document.getElementById('hours').textContent = "00";
+        document.getElementById('minutes').textContent = "00";
+        document.getElementById('seconds').textContent = "00";
+
+        const btn = document.getElementById('btn-start');
+        btn.disabled = false;
+        btn.textContent = "Ouvrir mon cadeau 🎁";
+        return;
+      }
+
+      const d = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const h = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const m = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const s = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById('days').textContent = String(d).padStart(2, '0');
+      document.getElementById('hours').textContent = String(h).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(m).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(s).padStart(2, '0');
+    }, 250);
+
+    // 2. Ouverture du cadeau + lancement musique
+    function openGift() {
+      const gift = document.getElementById('gift');
+      gift.classList.add('open');
+      if (!musicPlaying) toggleMusic();
+      setTimeout(() => goToScreen(3), 900);
+    }
+
+    // 4. Effet machine à écrire pour la lettre
+    function startLetter() {
+      goToScreen(4);
+      const container = document.getElementById('typed-letter');
+      container.textContent = "";
+      let i = 0;
+
+      const typing = setInterval(() => {
+        container.textContent += LETTER_TEXT.charAt(i);
+        container.scrollTop = container.scrollHeight;
+        i++;
+        if (i >= LETTER_TEXT.length) {
+          clearInterval(typing);
+          document.getElementById('btn-memories').style.display = "inline-block";
+        }
+      }, 30); // Vitesse de frappe (ms)
+    }
+
+    // 8. Écran final avec titres changeants
+    function startFinale() {
+      goToScreen(8);
+      const titleEl = document.getElementById('final-title');
+      let index = 0;
+      setInterval(() => {
+        index = (index + 1) % FINAL_PHRASES.length;
+        titleEl.style.opacity = 0;
+        setTimeout(() => {
+          titleEl.textContent = FINAL_PHRASES[index];
+          titleEl.style.opacity = 1;
+        }, 300);
+      }, 2800);
+    }
+
+    // Fond étoilé animé (Canvas)
+    const canvas = document.getElementById('stars-canvas');
+    const ctx = canvas.getContext('2d');
+    let stars = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 90; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.6,
+        alpha: Math.random(),
+        speed: 0.005 + Math.random() * 0.015
+      });
+    }
+
+    function drawStars() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      stars.forEach(s => {
+        s.alpha += s.speed;
+        if (s.alpha > 1 || s.alpha < 0.1) s.speed = -s.speed;
+        ctx.fillStyle = `rgba(255, 230, 235, ${s.alpha})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+    drawStars();
+  </script>
+</body>
+</html>
